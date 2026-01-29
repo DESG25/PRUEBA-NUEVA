@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Interactivo: Seguridad Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Librería para generación de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .no-copy-paste {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea {
+            user-select: auto !important;
+            -webkit-user-select: auto !important;
+        }
+        
+        .step-container {
+            display: none;
+        }
+        .step-container.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen no-copy-paste">
+
+    <header class="bg-slate-900 text-white py-6 shadow-md">
+        <div class="container mx-auto px-4">
+            <h1 class="text-2xl font-bold">🎯 Taller Práctico: Autenticación y Cifrado</h1>
+            <p class="text-slate-400 text-sm">Aprende configurando y explicando (15 puntos)</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- Navegación de Pasos -->
+        <div class="flex mb-8 bg-white p-2 rounded-lg shadow-sm overflow-x-auto gap-1">
+            <button onclick="showStep(0)" id="btn-0" class="flex-1 py-2 px-4 rounded-md font-bold text-sm transition bg-indigo-600 text-white whitespace-nowrap">0. Teoría</button>
+            <button onclick="showStep(1)" id="btn-1" class="flex-1 py-2 px-4 rounded-md font-bold text-sm transition text-gray-500 whitespace-nowrap">1. Contraseñas</button>
+            <button onclick="showStep(2)" id="btn-2" class="flex-1 py-2 px-4 rounded-md font-bold text-sm transition text-gray-500 whitespace-nowrap">2. 2FA</button>
+            <button onclick="showStep(3)" id="btn-3" class="flex-1 py-2 px-4 rounded-md font-bold text-sm transition text-gray-500 whitespace-nowrap">3. Cifrado</button>
+            <button onclick="showStep(4)" id="btn-4" class="flex-1 py-2 px-4 rounded-md font-bold text-sm transition text-gray-500 whitespace-nowrap">4. Reporte</button>
+        </div>
+
+        <!-- PASO 0: Fundamentos (NUEVA SECCIÓN) -->
+        <div id="step-0" class="step-container active bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Paso 0: Fundamentos de Seguridad</h2>
+            <div class="prose prose-slate max-w-none text-gray-600 space-y-4">
+                <p>Antes de comenzar la práctica, repasemos tres conceptos vitales:</p>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="bg-indigo-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-indigo-800">Autenticación</h3>
+                        <p class="text-xs">Proceso de verificar que tú eres quien dices ser (ej. mediante una contraseña).</p>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-indigo-800">2FA</h3>
+                        <p class="text-xs">Doble factor de autenticación: añade una segunda capa física a tu acceso.</p>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-indigo-800">Cifrado</h3>
+                        <p class="text-xs">Transformación de datos en un código ilegible para quien no tenga la llave.</p>
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-slate-50 border rounded text-sm italic">
+                    "La seguridad no es un producto, es un proceso." – Bruce Schneier.
+                </div>
+            </div>
+        </div>
+
+        <!-- PASO 1: Contraseñas -->
+        <div id="step-1" class="step-container bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Paso 1: Creación de Contraseña Robusta</h2>
+            <p class="text-gray-600 mb-6">Una contraseña segura debe ser larga y compleja para resistir ataques de fuerza bruta.</p>
+            
+            <div class="bg-gray-50 p-6 rounded-lg border-2 border-dashed border-gray-200">
+                <label class="block text-sm font-bold mb-2">Escribe tu nueva contraseña maestra:</label>
+                <input type="password" id="pwdField" oninput="validatePwd()" class="w-full p-4 border rounded-lg text-lg focus:ring-2 focus:ring-indigo-500 prevent-cp" placeholder="Escribe aquí manualmente...">
+                
+                <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                    <div id="len" class="p-2 rounded border bg-red-50 text-red-700">❌ Mínimo 12 caracteres</div>
+                    <div id="upp" class="p-2 rounded border bg-red-50 text-red-700">❌ Una Mayúscula</div>
+                    <div id="num" class="p-2 rounded border bg-red-50 text-red-700">❌ Un Número</div>
+                    <div id="sym" class="p-2 rounded border bg-red-50 text-red-700">❌ Un Símbolo (@$!%*?)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PASO 2: 2FA -->
+        <div id="step-2" class="step-container bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Paso 2: Activa el 2FA</h2>
+            <p class="text-gray-600 mb-4">La autenticación de dos factores previene que alguien entre a tu cuenta aunque sepa tu contraseña.</p>
+            
+            <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-400 mb-6">
+                <p class="text-sm text-yellow-800">Toma una captura de pantalla de la activación real en tu móvil o cuenta para el informe PDF final.</p>
+            </div>
+
+            <div class="space-y-4">
+                <label class="block font-bold text-sm">Simulador de Código TOTP (Time-based One Time Password):</label>
+                <div class="flex items-center gap-4">
+                    <div id="tokenDisplay" class="text-4xl font-mono font-bold tracking-widest text-indigo-600">000 000</div>
+                    <div class="flex-1 bg-gray-200 h-2 rounded-full overflow-hidden">
+                        <div id="timerBar" class="bg-indigo-600 h-full w-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PASO 3: CIFRADO -->
+        <div id="step-3" class="step-container bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Paso 3: Cifrado de Información</h2>
+            <p class="text-gray-600 mb-4">El cifrado asegura que la información sea privada ante terceros.</p>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="p-4 border rounded-lg hover:bg-slate-50">
+                    <h4 class="font-bold mb-2">Cifrado de Disco</h4>
+                    <p class="text-xs text-gray-500 italic">BitLocker / FileVault</p>
+                </div>
+                <div class="p-4 border rounded-lg hover:bg-slate-50">
+                    <h4 class="font-bold mb-2">Cifrado de Archivos</h4>
+                    <p class="text-xs text-gray-500 italic">AES-256 (7-Zip / WinRAR)</p>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <label class="block font-bold mb-2">Probador de Algoritmo Simulado:</label>
+                <input type="text" id="plainText" class="w-full p-3 border rounded mb-2" placeholder="Escribe un mensaje para cifrar...">
+                <button onclick="encryptVisual()" class="bg-indigo-600 text-white px-4 py-2 rounded font-bold w-full md:w-auto">Cifrar Mensaje</button>
+                <div id="cipherResult" class="mt-4 p-4 bg-slate-900 text-emerald-400 font-mono text-sm break-all rounded border border-indigo-500">
+                    Esperando entrada...
+                </div>
+            </div>
+        </div>
+
+        <!-- PASO 4: DOCUMENTO FINAL (PDF) -->
+        <div id="step-4" class="step-container bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Paso 4: Reporte de Resultados</h2>
+            <p class="text-gray-600 mb-4">Escribe tu informe final. Al terminar, presiona el botón para generar el PDF oficial de entrega.</p>
+            
+            <div class="mb-4">
+                <label class="block font-bold text-sm mb-1">Nombre Completo:</label>
+                <input type="text" id="userName" class="w-full p-2 border rounded" placeholder="Tu nombre aquí...">
+            </div>
+
+            <textarea id="finalDoc" 
+                class="w-full h-80 p-6 border-2 border-indigo-100 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-slate-700 leading-relaxed prevent-cp"
+                placeholder="Escribe tu análisis:&#10;1. Explica tu proceso de creación de contraseña...&#10;2. Detalles de tu activación de 2FA...&#10;3. Qué aprendiste sobre el cifrado..."></textarea>
+
+            <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-gray-400">Nota: El PDF generado incluirá tu nombre y el texto redactado.</p>
+                <button onclick="generatePDF()" class="bg-green-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-700 shadow-md transition w-full md:w-auto">Generar PDF de Entrega</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Bloqueo de copia y pega en áreas críticas
+        const inputs = document.querySelectorAll('.prevent-cp');
+        inputs.forEach(el => {
+            el.onpaste = e => e.preventDefault();
+            el.oncopy = e => e.preventDefault();
+        });
+
+        function showStep(n) {
+            document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.flex button').forEach(b => {
+                b.classList.remove('bg-indigo-600', 'text-white');
+                b.classList.add('text-gray-500');
+            });
+            
+            document.getElementById('step-' + n).classList.add('active');
+            const activeBtn = document.getElementById('btn-' + n);
+            activeBtn.classList.remove('text-gray-500');
+            activeBtn.classList.add('bg-indigo-600', 'text-white');
+        }
+
+        function validatePwd() {
+            const p = document.getElementById('pwdField').value;
+            const update = (id, cond) => {
+                const el = document.getElementById(id);
+                if(cond) {
+                    el.classList.replace('bg-red-50', 'bg-green-50');
+                    el.classList.replace('text-red-700', 'text-green-700');
+                    el.innerText = el.innerText.replace('❌', '✅');
+                } else {
+                    el.classList.replace('bg-green-50', 'bg-red-50');
+                    el.classList.replace('text-green-700', 'text-red-700');
+                    el.innerText = el.innerText.replace('✅', '❌');
+                }
+            };
+            update('len', p.length >= 12);
+            update('upp', /[A-Z]/.test(p));
+            update('num', /[0-9]/.test(p));
+            update('sym', /[@$!%*?&]/.test(p));
+        }
+
+        function update2FA() {
+            const token = Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('tokenDisplay').innerText = String(token).slice(0,3) + " " + String(token).slice(3);
+        }
+
+        let timeLeft = 30;
+        setInterval(() => {
+            timeLeft--;
+            const bar = document.getElementById('timerBar');
+            if(bar) bar.style.width = (timeLeft / 30 * 100) + "%";
+            if(timeLeft <= 0) {
+                timeLeft = 30;
+                update2FA();
+            }
+        }, 1000);
+        update2FA();
+
+        function encryptVisual() {
+            const text = document.getElementById('plainText').value;
+            if(!text) return;
+            let result = "";
+            for(let i=0; i<text.length; i++) {
+                result += String.fromCharCode(text.charCodeAt(i) + 5);
+            }
+            const hashed = btoa(result).substring(0, 32);
+            document.getElementById('cipherResult').innerText = "VIRTUAL_AES_256: " + hashed.toUpperCase();
+        }
+
+        async function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const name = document.getElementById('userName').value || "Estudiante Anónimo";
+            const report = document.getElementById('finalDoc').value;
+
+            if(!report || report.length < 50) {
+                alert("Por favor, completa tu informe (mínimo 50 caracteres) antes de generar el PDF.");
+                return;
+            }
+
+            // Estilo del PDF
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(22);
+            doc.setTextColor(30, 41, 59); // Slate-900
+            doc.text("Reporte: Taller de Seguridad Digital", 20, 30);
+            
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Estudiante: ${name}`, 20, 45);
+            doc.text(`Fecha: ${new Date().toLocaleDateString()}`, 20, 52);
+            
+            doc.setDrawColor(79, 70, 229); // Indigo-600
+            doc.setLineWidth(0.5);
+            doc.line(20, 60, 190, 60);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Resultados y Análisis:", 20, 75);
+            
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            
+            // Ajustar texto largo
+            const splitText = doc.splitTextToSize(report, 170);
+            doc.text(splitText, 20, 85);
+
+            doc.save(`Taller_Seguridad_${name.replace(/\s+/g, '_')}.pdf`);
+        }
+    </script>
+</body>
+</html>
